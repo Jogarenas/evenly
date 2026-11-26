@@ -1,8 +1,10 @@
 import { AppShell } from "@/components/layout/app-shell";
-export default function WorkspaceLayout({
+import { getCurrentUser } from "@/lib/auth";
+export default async function WorkspaceLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <AppShell>{children}</AppShell>;
+  const user = await getCurrentUser();
+  return <AppShell user={user}>{children}</AppShell>;
 }

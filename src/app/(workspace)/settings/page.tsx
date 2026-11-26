@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   UserRound,
   SlidersHorizontal,
@@ -16,7 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { PreviewAction } from "@/components/ui/preview-action";
-import { currentUser } from "@/mocks/data";
+import { getCurrentUser } from "@/lib/auth";
+import { signOut } from "@/app/auth/actions";
 export const metadata: Metadata = { title: "Settings" };
 function Preference({
   title,
@@ -45,7 +45,10 @@ function Preference({
     </label>
   );
 }
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const currentUser = await getCurrentUser();
+  const [firstName = "", ...rest] = currentUser.name.split(" ");
+  const lastName = rest.join(" ");
   return (
     <>
       <PageHeader
@@ -77,11 +80,11 @@ export default function SettingsPage() {
               <div className="form-two-col">
                 <label>
                   First name
-                  <Input defaultValue="Alex" autoComplete="given-name" />
+                  <Input defaultValue={firstName} autoComplete="given-name" />
                 </label>
                 <label>
                   Last name
-                  <Input defaultValue="Morgan" autoComplete="family-name" />
+                  <Input defaultValue={lastName} autoComplete="family-name" />
                 </label>
               </div>
               <label>
@@ -192,15 +195,15 @@ export default function SettingsPage() {
             </div>
             <div className="account-action">
               <div>
-                <h3>Sign-in screen</h3>
-                <p>Preview the welcome experience.</p>
+                <h3>Sign out</h3>
+                <p>Sign out of Evenly on this device.</p>
               </div>
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/login">
+              <form action={signOut}>
+                <Button type="submit" variant="outline" size="sm">
                   <LogOut size={15} />
-                  View login
-                </Link>
-              </Button>
+                  Sign out
+                </Button>
+              </form>
             </div>
             <div className="account-action">
               <div>

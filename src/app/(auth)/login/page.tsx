@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CloudSun, Check, Mail } from "lucide-react";
+import { CloudSun, Check } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
-import { Input } from "@/components/ui/input";
+import { EmailSignInForm } from "@/components/auth/email-sign-in-form";
 import { PreviewAction } from "@/components/ui/preview-action";
-import { Button } from "@/components/ui/button";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { users } from "@/mocks/data";
 export const metadata: Metadata = { title: "Welcome" };
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   return (
     <div className="login-page">
       <header>
         <Brand />
-        <Link href="/dashboard">Explore the preview</Link>
       </header>
       <main className="login-main">
         <section className="login-story">
@@ -56,22 +58,13 @@ export default function LoginPage() {
           <h2>A fresh start.</h2>
           <p>Welcome to your space for working together.</p>
           <div className="form-stack">
-            <label>
-              College email
-              <Input
-                type="email"
-                placeholder="you@college.edu"
-                autoComplete="email"
-              />
-            </label>
-            <PreviewAction
-              className="w-full"
-              title="Email sign-in preview"
-              description="Authentication isn’t connected in this UI foundation. You can explore the sample workspace without signing in."
-            >
-              <Mail size={17} />
-              Continue with email
-            </PreviewAction>
+            <EmailSignInForm
+              initialError={
+                error
+                  ? "That sign-in link is invalid or has expired. Request a new one."
+                  : undefined
+              }
+            />
             <div className="login-divider">
               <span />
               or
@@ -108,17 +101,11 @@ export default function LoginPage() {
               </svg>
               Continue with Google
             </PreviewAction>
-            <p className="form-hint text-center">
-              This is a visual prototype. Sign-in isn’t active.
-            </p>
-            <Button asChild variant="ghost" className="w-full">
-              <Link href="/dashboard">Take a look around</Link>
-            </Button>
           </div>
         </section>
       </main>
       <footer>
-        A little structure. A lot less stress. <span>Evenly · UI preview</span>
+        A little structure. A lot less stress. <span>Evenly</span>
       </footer>
     </div>
   );
