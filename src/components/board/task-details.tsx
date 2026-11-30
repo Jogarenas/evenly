@@ -50,6 +50,8 @@ export function TaskDetails({
                   <Avatar user={owner} size="sm" />
                   {owner.name}
                 </>
+              ) : task.ownerId ? (
+                "Former teammate"
               ) : (
                 "Unassigned"
               )}
@@ -82,7 +84,9 @@ export function TaskDetails({
           <Textarea placeholder="Add a note for your teammates…" rows={3} />
         </label>
         <div className="dialog-footer">
-          <span className="form-hint">Sample task · changes aren’t saved</span>
+          <span className="form-hint">
+            Task details · editing is coming soon
+          </span>
           <PreviewAction size="sm">
             <Check size={15} />
             Save changes

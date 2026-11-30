@@ -32,7 +32,16 @@ export default async function ContributionsPage({
     ...project.group,
     memberIds: project.members.map((m) => m.id),
   };
-  const getUser = (uid: string) => project.members.find((m) => m.id === uid)!;
+  const getUser = (uid: string) =>
+    project.members.find((m) => m.id === uid) ?? {
+      id: uid,
+      name: "Former teammate",
+      initials: "?",
+      color: "blue",
+      email: "",
+      skills: [],
+      availability: 0,
+    };
   const client = await createClient();
   const { data: records } = await client
     .from("contribution_log")
