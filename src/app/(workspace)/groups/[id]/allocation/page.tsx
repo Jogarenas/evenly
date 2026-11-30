@@ -1,18 +1,24 @@
 import { getGroupOr404 } from "@/lib/groups";
-import { EmptyState, GlassCard } from "@/components/ui/surfaces";
-export default async function FeaturePage({
+import { requireGroupContext } from "@/lib/projects/server";
+import { getAllocationState } from "@/lib/allocation/server";
+import { AllocationWorkspace } from "@/components/allocation/allocation-workspace";
+export default async function AllocationPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
   await getGroupOr404(id);
+  const [context, state] = await Promise.all([
+    requireGroupContext(id),
+    getAllocationState(id),
+  ]);
   return (
-    <GlassCard>
-      <EmptyState
-        title="Task allocation"
-        description="Your group is connected. This feature is being connected to the saved workspace."
-      />
-    </GlassCard>
+    <AllocationWorkspace
+      groupId={id}
+      userId={context.userId}
+      members={context.members}
+      initialState={state}
+    />
   );
 }
