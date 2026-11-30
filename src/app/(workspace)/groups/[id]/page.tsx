@@ -1,183 +1,107 @@
-import { getGroupOr404 } from "@/lib/groups";
 import Link from "next/link";
 import {
-  CalendarDays,
-  Flag,
-  Activity,
+  CircleCheck,
   UsersRound,
   FileText,
   Columns3,
-  CircleCheck,
   NotebookPen,
 } from "lucide-react";
+import { getGroupOr404 } from "@/lib/groups";
+import { requireGroupContext } from "@/lib/projects/server";
 import {
-  getGroupTasks,
-  getProgress,
-  getUser,
-  milestones,
-  contributions,
-} from "@/mocks/data";
-import {
-  GlassCard,
   DashboardCard,
+  GlassCard,
   ProgressBar,
-  StatusBadge,
-  EmptyState,
 } from "@/components/ui/surfaces";
 import { Avatar } from "@/components/ui/avatar";
-import { MilestoneCard } from "@/components/groups/milestone-card";
-import { formatDate } from "@/lib/dates";
-export default async function GroupOverview({
+import { FeatureHeading } from "@/components/features/feature-heading";
+export default async function GroupPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const group = getGroupOr404(id);
-  const tasks = getGroupTasks(id);
-  const activity = contributions
-    .filter((c) => c.groupId === id)
-    .sort((a, b) => b.date.localeCompare(a.date));
+  await getGroupOr404(id);
+  const { group, tasks, members } = await requireGroupContext(id);
+  const done = tasks.filter((t) => t.status === "Done").length;
   return (
     <>
-      <div className="feature-heading">
-        <div>
-          <h2>The big picture.</h2>
-          <p>A shared view of where you are and where you’re headed.</p>
-        </div>
-        <StatusBadge tone="sage">In motion</StatusBadge>
-      </div>
+      <FeatureHeading
+        title="The big picture."
+        description="Your team’s saved work, all in one place."
+      />
       <div className="feature-grid">
         <div className="feature-stack">
-          <GlassCard>
-            <div className="card-heading">
-              <h2>
-                <FileText size={18} />
-                About this project
-              </h2>
-              <span className="course-code">FALL 2026</span>
-            </div>
+          <DashboardCard title="About this project" icon={FileText}>
             <p className="project-description">{group.description}</p>
             <div className="project-stats">
               <div>
-                <span>
-                  <CalendarDays size={15} />
-                  Project deadline
-                </span>
-                <strong>
-                  {formatDate(group.deadline, {
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </strong>
+                <span>Project deadline</span>
+                <strong>{group.deadline ?? "Not set"}</strong>
               </div>
               <div>
-                <span>
-                  <CircleCheck size={15} />
-                  Tasks completed
-                </span>
+                <span>Tasks completed</span>
                 <strong>
-                  {tasks.filter((t) => t.status === "Done").length}{" "}
-                  <small>of {tasks.length}</small>
+                  {done} <small>of {tasks.length}</small>
                 </strong>
               </div>
             </div>
-            <div className="progress-label">
-              <span>Overall progress</span>
-              <strong>{getProgress(id)}%</strong>
-            </div>
             <ProgressBar
-              value={getProgress(id)}
-              label="Overall project progress"
-              tone={group.color}
+              value={tasks.length ? Math.round((done / tasks.length) * 100) : 0}
+              label="Project progress"
             />
-          </GlassCard>
-          <DashboardCard title="Upcoming milestones" icon={Flag}>
-            {milestones
-              .filter((m) => m.groupId === id)
-              .map((m) => (
-                <MilestoneCard key={m.id} milestone={m} />
-              ))}
           </DashboardCard>
-          <DashboardCard title="Recent activity" icon={Activity}>
-            {activity.length ? (
-              activity.map((item) => (
-                <div className="activity-row" key={item.id}>
-                  <Avatar user={getUser(item.userId)} size="sm" />
+          <DashboardCard title="Completed work" icon={CircleCheck}>
+            {tasks
+              .filter((t) => t.status === "Done")
+              .map((t) => (
+                <div className="milestone-row" key={t.id}>
+                  <CircleCheck size={18} />
                   <div>
-                    <h3>{getUser(item.userId).name}</h3>
-                    <p>{item.detail}</p>
+                    <h3>{t.title}</h3>
+                    <p>
+                      {members.find((m) => m.id === t.ownerId)?.name ??
+                        "Unassigned"}
+                    </p>
                   </div>
-                  <time>{formatDate(item.date)}</time>
                 </div>
-              ))
-            ) : (
-              <EmptyState
-                title="A fresh start"
-                description="Completed work will appear here."
-              />
+              ))}
+            {!done && (
+              <p className="form-hint">
+                Completed tasks will appear here as your team makes progress.
+              </p>
             )}
           </DashboardCard>
-        </div>
-        <div className="feature-stack">
-          <DashboardCard title="Your team" icon={UsersRound}>
-            {group.memberIds.map((id) => {
-              const user = getUser(id);
-              return (
-                <div className="member-row" key={id}>
-                  <Avatar user={user} />
-                  <div>
-                    <h3>
-                      {user.name}
-                      {id === "alex" && <small> (you)</small>}
-                    </h3>
-                    <p>{user.skills.join(" · ")}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </DashboardCard>
           <GlassCard>
-            <div className="card-heading">
-              <h2>Pick up where you left off</h2>
-            </div>
             <div className="quick-links">
               {[
                 {
-                  name: "Assignment & rubric",
                   route: "assignment",
+                  name: "Assignment & milestones",
                   icon: FileText,
-                  description: "Start with a clear plan",
                 },
-                {
-                  name: "Task board",
-                  route: "board",
-                  icon: Columns3,
-                  description: "One step at a time",
-                },
-                {
-                  name: "Meeting notes",
-                  route: "meetings",
-                  icon: NotebookPen,
-                  description: "Keep everyone in the loop",
-                },
+                { route: "board", name: "Task board", icon: Columns3 },
+                { route: "meetings", name: "Meeting notes", icon: NotebookPen },
               ].map((item) => (
-                <Link
-                  key={item.route}
-                  href={`/groups/${group.id}/${item.route}`}
-                >
-                  <span className="feature-icon tone-blue">
-                    <item.icon size={19} />
-                  </span>
-                  <span>
-                    <strong>{item.name}</strong>
-                    <small>{item.description}</small>
-                  </span>
+                <Link key={item.route} href={`/groups/${id}/${item.route}`}>
+                  <item.icon size={19} />
+                  <strong>{item.name}</strong>
                 </Link>
               ))}
             </div>
           </GlassCard>
         </div>
+        <DashboardCard title="Your team" icon={UsersRound}>
+          {members.map((member) => (
+            <div className="member-row" key={member.id}>
+              <Avatar user={member} />
+              <div>
+                <h3>{member.name}</h3>
+                <p>{member.skills.join(" · ") || "Skills not shared yet"}</p>
+              </div>
+            </div>
+          ))}
+        </DashboardCard>
       </div>
     </>
   );

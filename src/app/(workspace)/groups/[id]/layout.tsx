@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ChevronRight, UserRoundPlus } from "lucide-react";
-import { groups, getCourse, getUser } from "@/mocks/data";
+import { getGroupOr404 } from "@/lib/groups";
+import { requireGroupContext } from "@/lib/projects/server";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { GroupIcon } from "@/components/groups/group-card";
 import { GroupNav } from "@/components/groups/group-nav";
@@ -12,8 +12,8 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const group = groups.find((g) => g.id === id);
-  return { title: group?.name ?? "Group not found" };
+  const group = await getGroupOr404(id);
+  return { title: group.name };
 }
 export default async function GroupLayout({
   children,
@@ -23,9 +23,8 @@ export default async function GroupLayout({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const group = groups.find((g) => g.id === id);
-  if (!group) notFound();
-  const course = getCourse(group);
+  const group = await getGroupOr404(id);
+  const { members } = await requireGroupContext(id);
   return (
     <>
       <div className="breadcrumbs">
@@ -37,12 +36,10 @@ export default async function GroupLayout({
         <GroupIcon group={group} />
         <div>
           <h1>{group.name}</h1>
-          <p>
-            {course.code} <span>·</span> {course.name}
-          </p>
+          <p>{group.course}</p>
         </div>
         <div className="group-header-members">
-          <AvatarGroup users={group.memberIds.map(getUser)} />
+          <AvatarGroup users={members} />
           <PreviewAction variant="outline" size="sm">
             <UserRoundPlus size={16} />
             Invite

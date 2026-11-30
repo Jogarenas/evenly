@@ -1,13 +1,20 @@
 "use client";
 import { useState } from "react";
 import { Search, Plus, SlidersHorizontal } from "lucide-react";
-import type { Task, TaskStatus, User } from "@/types";
+import type { TaskStatus, User } from "@/types";
+import type { ProjectTask } from "@/lib/projects/types";
 import { KanbanColumn } from "./kanban-column";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { PreviewAction } from "@/components/ui/preview-action";
 const statuses: TaskStatus[] = ["To Do", "In Progress", "In Review", "Done"];
-export function Board({ tasks, members }: { tasks: Task[]; members: User[] }) {
+export function Board({
+  tasks,
+  members,
+}: {
+  tasks: ProjectTask[];
+  members: User[];
+}) {
   const [query, setQuery] = useState("");
   const [owner, setOwner] = useState("all");
   const filtered = tasks.filter(
@@ -52,6 +59,7 @@ export function Board({ tasks, members }: { tasks: Task[]; members: User[] }) {
           <KanbanColumn
             key={status}
             status={status}
+            members={members}
             tasks={filtered.filter((t) => t.status === status)}
           />
         ))}

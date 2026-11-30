@@ -1,5 +1,5 @@
+import { requireGroupContext } from "@/lib/projects/server";
 import { getGroupOr404 } from "@/lib/groups";
-import { getGroupTasks, getUser } from "@/mocks/data";
 import { Board } from "@/components/board/board";
 import { FeatureHeading } from "@/components/features/feature-heading";
 export default async function BoardPage({
@@ -8,14 +8,15 @@ export default async function BoardPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const group = getGroupOr404(id);
+  await getGroupOr404(id);
+  const context = await requireGroupContext(id);
   return (
     <>
       <FeatureHeading
         title="Small steps. Shared progress."
-        description="A little clarity on who’s doing what, and what comes next."
+        description="Reviewed tasks from your team’s assignments and meetings appear here."
       />
-      <Board tasks={getGroupTasks(id)} members={group.memberIds.map(getUser)} />
+      <Board tasks={context.tasks} members={context.members} />
     </>
   );
 }

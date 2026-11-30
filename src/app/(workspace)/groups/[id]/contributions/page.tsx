@@ -1,4 +1,6 @@
-import { getGroupOr404 } from "@/lib/groups";
+import { requireGroupContext } from "@/lib/projects/server";
+import { createClient } from "@/lib/supabase/server";
+
 import {
   Download,
   FileDown,
@@ -7,7 +9,7 @@ import {
   CalendarDays,
   ListChecks,
 } from "lucide-react";
-import { getUser, getGroupTasks, contributions } from "@/mocks/data";
+
 import { FeatureHeading } from "@/components/features/feature-heading";
 import {
   GlassCard,
@@ -25,8 +27,27 @@ export default async function ContributionsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const group = getGroupOr404(id);
-  const tasks = getGroupTasks(id);
+  const project = await requireGroupContext(id);
+  const group = {
+    ...project.group,
+    memberIds: project.members.map((m) => m.id),
+  };
+  const getUser = (uid: string) => project.members.find((m) => m.id === uid)!;
+  const client = await createClient();
+  const { data: records } = await client
+    .from("contribution_log")
+    .select("*")
+    .eq("group_id", id)
+    .eq("event_type", "completed");
+  const contributions = (records ?? []).map((row) => ({
+    id: row.id,
+    groupId: row.group_id,
+    userId: row.user_id,
+    taskId: row.task_id,
+    date: row.created_at.slice(0, 10),
+    detail: `Completed “${project.tasks.find((t) => t.id === row.task_id)?.title ?? "a task"}”`,
+  }));
+  const tasks = project.tasks;
   const completed = tasks.filter((t) => t.status === "Done");
   const activity = contributions
     .filter((c) => c.groupId === id)
@@ -108,11 +129,16 @@ export default async function ContributionsPage({
                       <TaskDetails
                         key={task.id}
                         task={task}
+                        members={project.members}
                         className="completed-task"
                       >
                         <CircleCheck size={16} />
                         <span>{task.title}</span>
-                        <time>{formatDate(task.dueDate)}</time>
+                        <time>
+                          {task.dueDate
+                            ? formatDate(task.dueDate)
+                            : "No due date"}
+                        </time>
                       </TaskDetails>
                     ))
                   ) : (
