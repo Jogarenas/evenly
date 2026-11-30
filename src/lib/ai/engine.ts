@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { AppError } from "@/lib/http/errors";
+import { AI_SYSTEM_PROMPT } from "./contracts";
 import type {
   AiStore,
   GenerationRequest,
@@ -22,8 +23,9 @@ export function generationKey<T>(request: GenerationRequest<T>, model: string) {
         operation: request.operation,
         userId: request.userId,
         groupId: request.groupId,
-        input: request.input,
+        input: JSON.parse(JSON.stringify(request.input) ?? "null"),
         system: request.system,
+        wrapperSystem: AI_SYSTEM_PROMPT,
         model,
         prompt: request.promptVersion,
         schema: request.schemaVersion,
@@ -40,7 +42,14 @@ export function createGenerator(
     request: GenerationRequest<T>,
   ): Promise<GenerationResult<T>> {
     const requestId = randomUUID();
-    if (canonical(request.input).length > 80_000)
+    let encoded: string | undefined;
+    try {
+      encoded = JSON.stringify(request.input);
+    } catch {
+      throw new AppError("INVALID_INPUT", "The AI input must be valid JSON.");
+    }
+    if (!encoded) throw new AppError("INVALID_INPUT", "The AI input is empty.");
+    if (encoded.length > 80_000)
       throw new AppError(
         "INPUT_TOO_LARGE",
         "Please shorten the source text.",

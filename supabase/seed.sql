@@ -62,3 +62,14 @@ values
    '5eed0000-0000-0000-0000-000000000003', '2026-11-28', 'S', 2),
   ('5eed0000-0000-0000-0000-00000000a001', 'Write the research brief',        'done',        'medium',
    '5eed0000-0000-0000-0000-000000000004', '2026-11-20', 'M', 3);
+
+-- Group-specific capacity and a few unassigned tasks for allocation development.
+insert into public.member_skills(group_id,user_id,skills,availability_hours) values
+ ('5eed0000-0000-0000-0000-00000000a001','5eed0000-0000-0000-0000-000000000001',array['Research','UI design'],10),
+ ('5eed0000-0000-0000-0000-00000000a001','5eed0000-0000-0000-0000-000000000002',array['Development','Data analysis'],12),
+ ('5eed0000-0000-0000-0000-00000000a001','5eed0000-0000-0000-0000-000000000003',array['Writing','Research'],8),
+ ('5eed0000-0000-0000-0000-00000000a001','5eed0000-0000-0000-0000-000000000004',array['Prototyping','Presenting'],10);
+insert into public.tasks(id,group_id,title,description,status,priority,due_date,effort_hours) values
+ ('5eed0000-0000-0000-0000-00000000b001','5eed0000-0000-0000-0000-00000000a001','Plan usability testing','Draft participant tasks and prepare a short prototype testing session.','todo','medium','2026-11-29',4),
+ ('5eed0000-0000-0000-0000-00000000b002','5eed0000-0000-0000-0000-00000000a001','Prepare the presentation outline','Organize our research, design decisions, and testing results into a presentation.','todo','medium','2026-12-04',2),
+ ('5eed0000-0000-0000-0000-00000000b003','5eed0000-0000-0000-0000-00000000a001','Document accessibility findings','Collect accessibility issues from the prototype review. Confirm the scope and effort with the team.','todo','low',null,null);

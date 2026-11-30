@@ -12,8 +12,9 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "test:db": "supabase test db",
-    "db:types": "supabase gen types typescript --local > src/types/database.ts",
-    "test": "vitest run"
+    "db:types": "node scripts/generate-db-types.mjs",
+    "test": "vitest run",
+    "db:migrate": "supabase migration up --local"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
