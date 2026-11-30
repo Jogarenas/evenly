@@ -31,7 +31,7 @@ begin
  lim_user := case when p_kind='request' then 30 else 15 end;
  lim_group := case when p_kind='request' then 90 else 50 end;
  win := to_timestamp(floor(extract(epoch from now())/interval_seconds)*interval_seconds);
- retry := greatest(1,ceil(extract(epoch from (win+make_interval(secs=>interval_seconds)-now())))::integer;
+ retry := greatest(1,ceil(extract(epoch from (win+make_interval(secs=>interval_seconds)-now())))::integer);
  if coalesce((select count from private.ai_quota where scope='u:'||p_user_id::text and kind=p_kind and window_start=win),0)>=lim_user or coalesce((select count from private.ai_quota where scope='g:'||p_group_id::text and kind=p_kind and window_start=win),0)>=lim_group then return jsonb_build_object('allowed',false,'retryAfter',retry); end if;
  foreach scope_key in array array['u:'||p_user_id::text,'g:'||p_group_id::text] loop
   insert into private.ai_quota(scope,kind,window_start,count) values(scope_key,p_kind,win,1)
