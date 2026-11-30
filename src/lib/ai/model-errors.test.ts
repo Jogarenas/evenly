@@ -43,3 +43,11 @@ it("preserves quota classification after the SDK retry budget is exhausted", () 
   });
   expect(() => normalizeModelError(error)).toThrow("The AI provider is busy");
 });
+
+it("explains invalid Gateway credentials without exposing the key", () => {
+  const error = new Error("private upstream details");
+  error.name = "GatewayAuthenticationError";
+  expect(() => normalizeModelError(error)).toThrow(
+    "The AI Gateway key was not accepted",
+  );
+});

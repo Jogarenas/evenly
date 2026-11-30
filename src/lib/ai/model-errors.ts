@@ -6,6 +6,12 @@ import {
 } from "ai";
 import { AppError } from "@/lib/http/errors";
 export function normalizeModelError(error: unknown): never {
+  if (error instanceof Error && error.name === "GatewayAuthenticationError")
+    throw new AppError(
+      "AI_NOT_CONFIGURED",
+      "The AI Gateway key was not accepted. Ask the workspace owner to check AI_GATEWAY_API_KEY.",
+      503,
+    );
   if (RetryError.isInstance(error) && error.lastError !== error)
     normalizeModelError(error.lastError);
   if (
