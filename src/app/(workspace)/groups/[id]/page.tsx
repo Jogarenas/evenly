@@ -1,5 +1,8 @@
+import { getAssignmentMilestones } from "@/lib/assignment/server";
+import { MilestoneCard } from "@/components/groups/milestone-card";
 import Link from "next/link";
 import {
+  CalendarDays,
   CircleCheck,
   UsersRound,
   FileText,
@@ -23,6 +26,7 @@ export default async function GroupPage({
   const { id } = await params;
   await getGroupOr404(id);
   const { group, tasks, members } = await requireGroupContext(id);
+  const milestones = await getAssignmentMilestones(id);
   const done = tasks.filter((t) => t.status === "Done").length;
   return (
     <>
@@ -50,6 +54,16 @@ export default async function GroupPage({
               value={tasks.length ? Math.round((done / tasks.length) * 100) : 0}
               label="Project progress"
             />
+          </DashboardCard>
+          <DashboardCard title="Project milestones" icon={CalendarDays}>
+            {milestones.map((m) => (
+              <MilestoneCard key={m.id} milestone={m} />
+            ))}
+            {!milestones.length && (
+              <p className="form-hint">
+                Confirm an assignment breakdown to add milestones.
+              </p>
+            )}
           </DashboardCard>
           <DashboardCard title="Completed work" icon={CircleCheck}>
             {tasks
