@@ -1,5 +1,9 @@
 import { it, expect } from "vitest";
 import { APICallError, RetryError } from "ai";
+import {
+  GatewayInternalServerError,
+  GatewayRateLimitError,
+} from "@ai-sdk/gateway";
 import { normalizeModelError } from "./model-errors";
 it("maps provider quota failures without returning provider text", () => {
   const error = new APICallError({
@@ -50,4 +54,23 @@ it("explains invalid Gateway credentials without exposing the key", () => {
   expect(() => normalizeModelError(error)).toThrow(
     "The AI Gateway key was not accepted",
   );
+});
+
+it("explains Gateway account verification blocks without exposing provider text", () => {
+  const error = new GatewayInternalServerError({
+    statusCode: 403,
+    message: "private upstream details",
+  });
+  expect(() => normalizeModelError(error)).toThrow(
+    "check account verification and billing setup",
+  );
+});
+
+it("handles native Gateway rate limits and exhausted credits", () => {
+  expect(() => normalizeModelError(new GatewayRateLimitError())).toThrow(
+    "The AI provider is busy",
+  );
+  expect(() =>
+    normalizeModelError(new GatewayInternalServerError({ statusCode: 402 })),
+  ).toThrow("AI credits or the configured spending budget are exhausted");
 });
