@@ -1,18 +1,34 @@
 import { getGroupOr404 } from "@/lib/groups";
-import { EmptyState, GlassCard } from "@/components/ui/surfaces";
-export default async function FeaturePage({
+import { requireGroupContext } from "@/lib/projects/server";
+import {
+  getLatestAssignmentDraft,
+  getAssignmentMilestones,
+} from "@/lib/assignment/server";
+import { FeatureHeading } from "@/components/features/feature-heading";
+import { AssignmentIntake } from "@/components/assignment/assignment-intake";
+export default async function AssignmentPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
   await getGroupOr404(id);
+  const [context, draft, milestones] = await Promise.all([
+    requireGroupContext(id),
+    getLatestAssignmentDraft(id),
+    getAssignmentMilestones(id),
+  ]);
   return (
-    <GlassCard>
-      <EmptyState
-        title="Assignment intake"
-        description="Your group is connected. This feature is being connected to the saved workspace."
+    <>
+      <FeatureHeading
+        title="From a big brief to a clear plan."
+        description="Bring the assignment. Find a manageable place to start."
       />
-    </GlassCard>
+      <AssignmentIntake
+        context={context}
+        initialDraft={draft}
+        savedMilestones={milestones}
+      />
+    </>
   );
 }
