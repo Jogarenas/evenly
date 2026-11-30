@@ -13,6 +13,21 @@ export function mapGroup(row: Tables["groups"]["Row"]): ProjectGroup {
     icon: row.icon === "leaf" || row.icon === "chart" ? row.icon : "code",
   };
 }
+export function avatarIdentity(id: string, name: string) {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return {
+    initials:
+      name
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]!.toUpperCase())
+        .join("") || "?",
+    color: ["blue", "peach", "sage", "lavender"][hash % 4],
+  };
+}
 export function mapMember(
   profile: Tables["profiles"]["Row"],
   skill?: Tables["member_skills"]["Row"],
@@ -22,16 +37,7 @@ export function mapMember(
     id: profile.id,
     name,
     email: "",
-    initials: name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((s) => s[0])
-      .join("")
-      .toUpperCase(),
-    color: ["blue", "peach", "sage", "lavender"][
-      parseInt(profile.id.replaceAll("-", "").slice(-4), 16) % 4
-    ],
+    ...avatarIdentity(profile.id, name),
     skills: skill?.skills ?? [],
     availability: skill?.availability_hours ?? 0,
     availabilityHours: skill?.availability_hours ?? null,

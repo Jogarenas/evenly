@@ -1,31 +1,47 @@
 # Evenly
 
-A calmer workspace for student group projects. This frontend foundation includes a dashboard, groups, assignment intake, a task board, meeting notes, allocation, contributions, check-ins, settings, and a sign-in preview.
+A workspace for student group projects, with assignment breakdowns, meeting action items, and task-owner recommendations that students review before applying.
 
-**Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui patterns with Radix primitives, and Lucide icons. PostgreSQL, Supabase, and Vercel are planned for later phases.
+**Stack:** Next.js App Router, React, TypeScript, Tailwind CSS, Radix/shadcn patterns, Supabase/PostgreSQL, Vercel AI SDK and AI Gateway, and Lucide icons.
 
-## Run locally
+## Local setup
 
-Use Node.js 22 or later and npm.
+Use Node.js 22.16+ and Docker Desktop for local Supabase.
 
 ```sh
-npm install
+npm ci
+npm run db:start
+cp .env.example .env.local
+```
+
+Fill in the local Supabase URL, anon key, and server-only service-role key from Supabase's local status. Add `AI_GATEWAY_API_KEY` and set `AI_GATEWAY_MODEL` to a structured-output model ID from the current AI Gateway catalog. Keep `.env.local` private.
+
+```sh
+npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:3000. The root redirects to `/dashboard`; `/login` shows the sign-in preview. No environment variables are required.
+Open http://localhost:3000. Local seed users include `alex@evenly.test`, `jamie@evenly.test`, `sam@evenly.test`, and `taylor@evenly.test`. Magic links arrive in local Mailpit at http://127.0.0.1:54324. The seed includes a shared Campus Commons group, member skills, and unassigned tasks. On a fresh local environment, `db:start` applies the migrations and seed; `npm run db:reset` can recreate local development data when needed.
 
-## Development
-
-The foundation lives on `feature/ui-foundation`. After review and merge, use separate feature branches. Feature routes are in `src/app/(workspace)/groups/[id]`, shared components in `src/components`, entity interfaces in `src/types`, and sample data in `src/mocks/data.ts`. Prefer Server Components and keep feature-specific changes in their own directories.
+## Checks
 
 ```sh
 npm run lint
 npm run typecheck
+npm test
+npm run test:db
 npm run build
-npm start
+npm run db:types
 ```
+
+Database tests and type regeneration require running local Supabase. Unit and route tests use provider fixtures; they do not spend AI credits.
+
+## Development
+
+The four feature branches are `feature/llm-foundation`, `feature/assignment-intake`, `feature/meeting-action-items`, and `feature/ai-task-suggestions`. Shared generation lives in `src/lib/ai`; each feature owns its routes, components, validation, and migrations. Provider calls belong exclusively in the shared server module.
 
 ## Status
 
-Static UI prototype with linked navigation, accessible dialogs, editable preview fields, and board search/filtering. All records are mock data for the week of November 23, 2026; the dashboard greeting date uses Eastern Time. Nothing persists. Authentication, AI, uploads, exports, notifications, task updates, and drag-and-drop are not connected. Action dialogs identify preview-only controls. No backend, credentials, or database setup is included.
+Implemented: authenticated saved-workspace reads; server-controlled AI quotas and expiring response caching; paste/text-PDF intake with editable task and milestone review; meeting notes with unclear-owner and duplicate review; and skills/availability-based allocation with stale-state protection. Confirmations are transactional and idempotent. PDFs are limited to 4 MiB and 20 pages; OCR is not included.
+
+Group creation/invites, general task editing/drag-and-drop, check-in submission, notifications, and exports remain preview controls. Live database and AI flow verification requires the local environment above; automated tests cover feature behavior using fixtures.

@@ -35,7 +35,9 @@ export function TaskCard({
         {owner ? (
           <Avatar user={owner} size="sm" />
         ) : (
-          <span className="form-hint">Unassigned</span>
+          <span className="form-hint">
+            {task.ownerId ? "Former teammate" : "Unassigned"}
+          </span>
         )}
         <span className="task-status">{task.status}</span>
         <span>

@@ -21,6 +21,7 @@ export async function callRpc<T>(
   }>;
   const { data, error } = await invoke(name, args);
   if (error) {
+    console.warn("Database RPC failed", { operation: name, code: error.code });
     if (error.code === "42501")
       throw new AppError(
         "FORBIDDEN",
@@ -41,7 +42,7 @@ export async function callRpc<T>(
       );
     throw new AppError(
       "DATABASE_UNAVAILABLE",
-      "Your changes could not be saved. Please try again.",
+      "The workspace couldn’t complete this request. Please try again.",
       503,
     );
   }

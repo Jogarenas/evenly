@@ -57,6 +57,8 @@ export async function updateSession(request: NextRequest) {
   if (signedIn && pathname === "/login") {
     return redirectKeepingCookies(request, response, "/dashboard");
   }
+  if (pathname.startsWith("/api/"))
+    response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 
