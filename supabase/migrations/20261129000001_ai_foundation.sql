@@ -65,6 +65,8 @@ declare receipt private.ai_mutation_receipts; digest text;
 begin
  if auth.uid() is null or not public.is_group_member(p_group_id) then raise exception 'Not a member' using errcode='42501'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_group_id::text||':ai-write',0));
+ perform 1 from public.group_members where group_id=p_group_id and user_id=auth.uid() for key share;
+ if not found then raise exception 'Not a member' using errcode='42501'; end if;
  digest:=encode(sha256(convert_to(p_payload::text,'UTF8')),'hex');
  select * into receipt from private.ai_mutation_receipts where group_id=p_group_id and user_id=auth.uid() and request_id=p_request_id;
  if found then
@@ -84,6 +86,7 @@ declare task_id uuid; deadline date; owner uuid; task_date date; effort numeric;
 begin
  if auth.uid() is null or not public.is_group_member(p_group_id) then raise exception 'Not a member' using errcode='42501'; end if;
  if length(trim(coalesce(p_task->>'title','')))=0 or length(p_task->>'title')>200 or length(coalesce(p_task->>'description',''))>5000 then raise exception 'Invalid task' using errcode='22023'; end if;
+ if nullif(p_task->>'dueDate','') is not null and (p_task->>'dueDate') !~ '^\d{4}-\d{2}-\d{2}$' then raise exception 'Invalid date' using errcode='22023'; end if;
  owner:=nullif(p_task->>'ownerId','')::uuid; task_date:=nullif(p_task->>'dueDate','')::date; effort:=nullif(p_task->>'effort','')::numeric;
  select due_date into deadline from public.groups where id=p_group_id;
  if (task_date is not null and deadline is not null and task_date>deadline) or (effort is not null and (effort<0 or effort>168)) then raise exception 'Invalid date or effort' using errcode='22023'; end if;
