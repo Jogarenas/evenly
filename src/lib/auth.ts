@@ -22,6 +22,7 @@ export const getCurrentUser = cache(async (): Promise<User> => {
   const name = profile?.display_name || email.split("@")[0] || "You";
 
   return {
+    isGuest: Boolean(claims.claims.app_metadata?.temporary_preview),
     id: userId,
     name,
     ...avatarIdentity(userId, name),

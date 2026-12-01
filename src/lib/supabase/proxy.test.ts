@@ -7,13 +7,13 @@ const { createServerClient, getClaims } = vi.hoisted(() => ({
 vi.mock("@supabase/ssr", () => ({ createServerClient }));
 import { updateSession } from "./proxy";
 
-describe("temporary dashboard access", () => {
+describe("temporary guest access", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getClaims.mockResolvedValue({ data: { claims: null } });
     createServerClient.mockReturnValue({ auth: { getClaims } });
   });
-  it("opens the sample preview without contacting Supabase or creating a session", async () => {
+  it("opens only the guest entry page without contacting Supabase", async () => {
     const response = await updateSession(
       new NextRequest("https://evenly.test/preview"),
     );
@@ -35,7 +35,7 @@ describe("temporary dashboard access", () => {
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("https://evenly.test/login");
   });
-  it("does not grant guest access to workspace APIs", async () => {
+  it("does not grant signed-out visitors access to workspace APIs", async () => {
     const response = await updateSession(
       new NextRequest("https://evenly.test/api/groups/example/meetings"),
     );
@@ -43,5 +43,42 @@ describe("temporary dashboard access", () => {
     expect(await response.json()).toMatchObject({
       error: { code: "UNAUTHENTICATED" },
     });
+  });
+  it("allows an authenticated guest to use normal workspace pages and APIs", async () => {
+    getClaims.mockResolvedValue({
+      data: {
+        claims: { sub: "guest-id", app_metadata: { temporary_preview: true } },
+      },
+    });
+    for (const path of [
+      "/dashboard",
+      "/groups",
+      "/api/groups/example/meetings",
+    ]) {
+      const response = await updateSession(
+        new NextRequest(`https://evenly.test${path}`),
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+    }
+  });
+  it("closes guest application access when the temporary feature is disabled", async () => {
+    vi.stubEnv("GUEST_PREVIEW_ENABLED", "false");
+    try {
+      getClaims.mockResolvedValue({
+        data: {
+          claims: {
+            sub: "guest-id",
+            app_metadata: { temporary_preview: true },
+          },
+        },
+      });
+      const response = await updateSession(
+        new NextRequest("https://evenly.test/dashboard"),
+      );
+      expect(response.status).toBe(307);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

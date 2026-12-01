@@ -6,7 +6,12 @@ import { GroupActions, GroupDialog } from "@/components/groups/group-dialog";
 import { listProjectGroups } from "@/lib/projects/server";
 import { EmptyState } from "@/components/ui/surfaces";
 export const metadata: Metadata = { title: "My groups" };
-export default async function GroupsPage() {
+export default async function GroupsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ invite?: string }>;
+}) {
+  const { invite } = await searchParams;
   const contexts = await listProjectGroups();
   return (
     <>
@@ -16,6 +21,11 @@ export default async function GroupsPage() {
         description="A home for every group project on your plate."
         actions={<GroupActions />}
       />
+      {invite && (
+        <div className="mb-5">
+          <GroupDialog mode="join" initialInvite={invite} />
+        </div>
+      )}
       <div className="section-heading">
         <h2>
           My groups <span className="count-label">{contexts.length}</span>

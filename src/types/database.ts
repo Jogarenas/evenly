@@ -34,6 +34,266 @@ export type Database = {
   };
   public: {
     Tables: {
+      allocation_suggestions: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          expires_at: string;
+          group_id: string;
+          id: string;
+          snapshot: NonNullable<Json>;
+          snapshot_hash: string;
+          suggestions: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          expires_at?: string;
+          group_id: string;
+          id?: string;
+          snapshot: NonNullable<Json>;
+          snapshot_hash: string;
+          suggestions: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          expires_at?: string;
+          group_id?: string;
+          id?: string;
+          snapshot?: NonNullable<Json>;
+          snapshot_hash?: string;
+          suggestions?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "allocation_suggestions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "allocation_suggestions_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assignment_drafts: {
+        Row: {
+          confirmed_assignment_id: string | null;
+          created_at: string;
+          created_by: string;
+          generated_plan: NonNullable<Json>;
+          group_id: string;
+          id: string;
+          prompt_version: string;
+          schema_version: string;
+          source: NonNullable<Json>;
+          source_revision: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          confirmed_assignment_id?: string | null;
+          created_at?: string;
+          created_by: string;
+          generated_plan: NonNullable<Json>;
+          group_id: string;
+          id?: string;
+          prompt_version: string;
+          schema_version: string;
+          source: NonNullable<Json>;
+          source_revision: string;
+        };
+        Update: {
+          confirmed_assignment_id?: string | null;
+          created_at?: string;
+          created_by?: string;
+          generated_plan?: NonNullable<Json>;
+          group_id?: string;
+          id?: string;
+          prompt_version?: string;
+          schema_version?: string;
+          source?: NonNullable<Json>;
+          source_revision?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assignment_drafts_confirmed_fk";
+            columns: ["confirmed_assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignment_drafts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignment_drafts_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assignment_milestones: {
+        Row: {
+          assignment_id: string;
+          complete: boolean;
+          created_at: string;
+          description: string;
+          due_date: string;
+          group_id: string;
+          id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          complete?: boolean;
+          created_at?: string;
+          description?: string;
+          due_date: string;
+          group_id: string;
+          id?: string;
+          title: string;
+        };
+        Update: {
+          assignment_id?: string;
+          complete?: boolean;
+          created_at?: string;
+          description?: string;
+          due_date?: string;
+          group_id?: string;
+          id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assignment_milestones_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignment_milestones_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assignment_task_links: {
+        Row: {
+          assignment_id: string;
+          milestone_id: string | null;
+          task_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          milestone_id?: string | null;
+          task_id: string;
+        };
+        Update: {
+          assignment_id?: string;
+          milestone_id?: string | null;
+          task_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assignment_task_links_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignment_task_links_milestone_id_fkey";
+            columns: ["milestone_id"];
+            isOneToOne: false;
+            referencedRelation: "assignment_milestones";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignment_task_links_task_id_fkey";
+            columns: ["task_id"];
+            isOneToOne: true;
+            referencedRelation: "tasks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assignments: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          draft_id: string;
+          due_date: string;
+          group_id: string;
+          id: string;
+          reviewed_plan: NonNullable<Json>;
+          source_revision: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          draft_id: string;
+          due_date: string;
+          group_id: string;
+          id?: string;
+          reviewed_plan: NonNullable<Json>;
+          source_revision: string;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          draft_id?: string;
+          due_date?: string;
+          group_id?: string;
+          id?: string;
+          reviewed_plan?: NonNullable<Json>;
+          source_revision?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assignments_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_draft_id_fkey";
+            columns: ["draft_id"];
+            isOneToOne: true;
+            referencedRelation: "assignment_drafts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assignments_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       check_ins: {
         Row: {
           blocked: string | null;
@@ -273,6 +533,171 @@ export type Database = {
           },
         ];
       };
+      meeting_action_acceptances: {
+        Row: {
+          accepted_at: string;
+          accepted_by: string;
+          draft_id: string;
+          group_id: string;
+          item_id: string;
+          reviewed_payload: NonNullable<Json>;
+          task_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string;
+          accepted_by: string;
+          draft_id: string;
+          group_id: string;
+          item_id: string;
+          reviewed_payload: NonNullable<Json>;
+          task_id: string;
+        };
+        Update: {
+          accepted_at?: string;
+          accepted_by?: string;
+          draft_id?: string;
+          group_id?: string;
+          item_id?: string;
+          reviewed_payload?: NonNullable<Json>;
+          task_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meeting_action_acceptances_accepted_by_fkey";
+            columns: ["accepted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_action_acceptances_draft_id_fkey";
+            columns: ["draft_id"];
+            isOneToOne: false;
+            referencedRelation: "meeting_action_drafts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_action_acceptances_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_action_acceptances_task_id_fkey";
+            columns: ["task_id"];
+            isOneToOne: false;
+            referencedRelation: "tasks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      meeting_action_drafts: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          group_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          meeting_id: string;
+          source_revision: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          group_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          meeting_id: string;
+          source_revision: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          group_id?: string;
+          id?: string;
+          items?: NonNullable<Json>;
+          meeting_id?: string;
+          source_revision?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meeting_action_drafts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_action_drafts_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_action_drafts_meeting_id_fkey";
+            columns: ["meeting_id"];
+            isOneToOne: false;
+            referencedRelation: "meeting_notes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      meeting_notes: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          group_id: string;
+          id: string;
+          meeting_date: string;
+          notes: string;
+          revision: number;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          group_id: string;
+          id?: string;
+          meeting_date: string;
+          notes?: string;
+          revision?: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          group_id?: string;
+          id?: string;
+          meeting_date?: string;
+          notes?: string;
+          revision?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meeting_notes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meeting_notes_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       member_skills: {
         Row: {
           availability_hours: number | null;
@@ -493,8 +918,123 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      ai_consume_quota: {
+        Args: { p_group_id: string; p_kind: string; p_user_id: string };
+        Returns: Json;
+      };
+      ai_read_cache: {
+        Args: { p_group_id: string; p_key: string };
+        Returns: Json;
+      };
+      ai_write_cache: {
+        Args: {
+          p_group_id: string;
+          p_key: string;
+          p_ttl: number;
+          p_value: Json;
+        };
+        Returns: undefined;
+      };
+      allocation_apply: {
+        Args: {
+          p_acknowledge_warnings: boolean;
+          p_action: string;
+          p_group_id: string;
+          p_owner_id: string;
+          p_request_id: string;
+          p_run_id: string;
+          p_snapshot_hash: string;
+          p_task_id: string;
+        };
+        Returns: Json;
+      };
+      allocation_get_state: { Args: { p_group_id: string }; Returns: Json };
+      allocation_save_availability: {
+        Args: {
+          p_availability_hours: number;
+          p_group_id: string;
+          p_request_id: string;
+          p_skills: string[];
+        };
+        Returns: Json;
+      };
+      allocation_save_suggestions: {
+        Args: {
+          p_group_id: string;
+          p_request_id: string;
+          p_snapshot_hash: string;
+          p_suggestions: Json;
+        };
+        Returns: Json;
+      };
+      assignment_confirm: {
+        Args: {
+          p_draft_id: string;
+          p_group_id: string;
+          p_plan: Json;
+          p_request_id: string;
+          p_source_revision: string;
+        };
+        Returns: Json;
+      };
+      assignment_latest_draft: { Args: { p_group_id: string }; Returns: Json };
+      assignment_list_milestones: {
+        Args: { p_group_id: string };
+        Returns: Json;
+      };
+      assignment_read_draft: {
+        Args: { p_draft_id: string; p_group_id: string };
+        Returns: Json;
+      };
+      assignment_store_draft: {
+        Args: {
+          p_group_id: string;
+          p_plan: Json;
+          p_prompt_version: string;
+          p_schema_version: string;
+          p_source: Json;
+        };
+        Returns: Json;
+      };
       is_group_creator: { Args: { gid: string }; Returns: boolean };
       is_group_member: { Args: { gid: string }; Returns: boolean };
+      meeting_confirm_actions: {
+        Args: {
+          p_draft_id: string;
+          p_group_id: string;
+          p_items: Json;
+          p_request_id: string;
+          p_source_revision: number;
+        };
+        Returns: Json;
+      };
+      meeting_get: {
+        Args: { p_group_id: string; p_meeting_id: string };
+        Returns: Json;
+      };
+      meeting_list: { Args: { p_group_id: string }; Returns: Json };
+      meeting_save: {
+        Args: {
+          p_date: string;
+          p_expected_revision: number;
+          p_group_id: string;
+          p_meeting_id: string;
+          p_notes: string;
+          p_request_id: string;
+          p_title: string;
+        };
+        Returns: Json;
+      };
+      meeting_store_draft: {
+        Args: {
+          p_generation_id: string;
+          p_group_id: string;
+          p_items: Json;
+          p_meeting_id: string;
+          p_revision: number;
+        };
+        Returns: Json;
+      };
       shares_group_with: { Args: { uid: string }; Returns: boolean };
     };
     Enums: {

@@ -1,8 +1,10 @@
 "use client";
-import { CalendarDays, Clock3, MessageCircle, Check } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { MessageCircle, Check, Send } from "lucide-react";
 import type { User } from "@/types";
 import type { ProjectTask } from "@/lib/projects/types";
-
+import type { Database } from "@/types/database";
 import {
   Dialog,
   DialogContent,
@@ -10,11 +12,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Avatar } from "@/components/ui/avatar";
-import { StatusBadge } from "@/components/ui/surfaces";
 import { Textarea } from "@/components/ui/textarea";
-import { PreviewAction } from "@/components/ui/preview-action";
-import { formatDate } from "@/lib/dates";
+import { Button } from "@/components/ui/button";
+import { fetchResult, postJson } from "@/lib/http/client";
+import { TaskEditorFields, taskDraft } from "./task-editor-fields";
+type Comment = Database["public"]["Tables"]["task_comments"]["Row"];
 export function TaskDetails({
   task,
   members = [],
@@ -26,72 +28,136 @@ export function TaskDetails({
   children: React.ReactNode;
   className?: string;
 }) {
-  const owner = members.find((member) => member.id === task.ownerId);
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(() => taskDraft(task));
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState<"save" | "comment" | null>(null);
+  const [error, setError] = useState("");
+  const endpoint = `/api/groups/${task.groupId}/tasks/${task.id}`;
+  function show(next: boolean) {
+    setOpen(next);
+    if (next) {
+      setValue(taskDraft(task));
+      setError("");
+      void fetchResult<{ comments: Comment[] }>(`${endpoint}/comments`)
+        .then((r) => setComments(r.comments))
+        .catch((error) =>
+          setError(
+            error instanceof Error
+              ? error.message
+              : "Comments could not be loaded.",
+          ),
+        );
+    }
+  }
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy("save");
+    setError("");
+    try {
+      await fetchResult(endpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(value),
+      });
+      setOpen(false);
+      router.refresh();
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Task could not be saved.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function comment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy("comment");
+    setError("");
+    try {
+      const r = await postJson<{ comments: Comment[] }>(
+        `${endpoint}/comments`,
+        { text: note },
+      );
+      setComments(r.comments);
+      setNote("");
+      router.refresh();
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Comment could not be saved.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={show}>
       <DialogTrigger className={className}>{children}</DialogTrigger>
       <DialogContent className="task-detail-dialog">
-        <div className="flex gap-2 mb-5">
-          <StatusBadge>{task.status}</StatusBadge>
-          <StatusBadge tone={task.priority === "High" ? "peach" : "neutral"}>
-            {task.priority} priority
-          </StatusBadge>
-        </div>
         <DialogTitle className="dialog-title">{task.title}</DialogTitle>
         <DialogDescription className="dialog-description">
-          {task.description}
+          Update the details, move this task to another stage, or leave a note
+          for your team.
         </DialogDescription>
-        <dl className="task-detail-meta">
-          <div>
-            <dt>Assigned to</dt>
-            <dd>
-              {owner ? (
-                <>
-                  <Avatar user={owner} size="sm" />
-                  {owner.name}
-                </>
-              ) : task.ownerId ? (
-                "Former teammate"
-              ) : (
-                "Unassigned"
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>Due date</dt>
-            <dd>
-              <CalendarDays size={17} />
-              {task.dueDate
-                ? formatDate(task.dueDate, {
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                  })
-                : "No due date"}
-            </dd>
-          </div>
-          <div>
-            <dt>Estimated effort</dt>
-            <dd>
-              <Clock3 size={17} />
-              {task.effort === null ? "Not estimated" : `${task.effort} hours`}
-            </dd>
-          </div>
-        </dl>
-        <label className="field-label">
-          <MessageCircle size={17} />
-          Discussion · {task.comments}
-          <Textarea placeholder="Add a note for your teammates…" rows={3} />
-        </label>
-        <div className="dialog-footer">
-          <span className="form-hint">
-            Task details · editing is coming soon
-          </span>
-          <PreviewAction size="sm">
+        {error && (
+          <p role="alert" className="mt-4 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <form className="form-stack mt-5" onSubmit={save}>
+          <fieldset className="border-0 p-0 min-w-0" disabled={!!busy}>
+            <TaskEditorFields
+              value={value}
+              onChange={setValue}
+              members={members}
+            />
+          </fieldset>
+          <Button type="submit" disabled={!!busy}>
             <Check size={15} />
-            Save changes
-          </PreviewAction>
-        </div>
+            {busy === "save" ? "Saving…" : "Save changes"}
+          </Button>
+        </form>
+        <section className="mt-6 border-t border-slate-200 pt-5">
+          <h3 className="flex items-center gap-2">
+            <MessageCircle size={17} />
+            Discussion · {comments.length}
+          </h3>
+          <div className="my-4 space-y-3">
+            {comments.map((c) => (
+              <article key={c.id} className="rounded-lg bg-sky-50 p-3 text-sm">
+                <strong>
+                  {members.find((m) => m.id === c.author_id)?.name ??
+                    "Teammate"}
+                </strong>
+                <p className="mt-1 whitespace-pre-wrap">{c.body}</p>
+              </article>
+            ))}
+          </div>
+          <form className="form-stack" onSubmit={comment}>
+            <label className="field-label">
+              A note for the team
+              <Textarea
+                required
+                maxLength={2000}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Add a note for your teammates…"
+                rows={3}
+              />
+            </label>
+            <Button
+              type="submit"
+              size="sm"
+              variant="outline"
+              disabled={!!busy || !note.trim()}
+            >
+              <Send size={14} />
+              {busy === "comment" ? "Posting…" : "Post comment"}
+            </Button>
+          </form>
+        </section>
       </DialogContent>
     </Dialog>
   );

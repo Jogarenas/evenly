@@ -39,7 +39,7 @@ export const requireGroupContext = cache(
       supabase.from("member_skills").select("*").eq("group_id", groupId),
       supabase
         .from("tasks")
-        .select("*")
+        .select("*, task_comments(count)")
         .eq("group_id", groupId)
         .order("created_at"),
     ]);
@@ -58,7 +58,10 @@ export const requireGroupContext = cache(
           skills?.find((s) => s.user_id === p.id),
         ),
       ),
-      tasks: (tasks ?? []).map(mapTask),
+      tasks: (tasks ?? []).map((row) => ({
+        ...mapTask(row),
+        comments: row.task_comments[0]?.count ?? 0,
+      })),
     };
   },
 );

@@ -1,37 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AppShell } from "@/components/layout/app-shell";
-import { DashboardView } from "@/components/dashboard/dashboard-view";
-import { previewGroups, previewUser, previewMilestones } from "@/mocks/preview";
-
-export const dynamic = "force-dynamic";
+import { Brand } from "@/components/layout/brand";
+import { GuestEntry } from "@/components/auth/guest-entry";
 export const metadata: Metadata = {
-  title: "Temporary dashboard preview",
+  title: "Temporary guest workspace",
   robots: { index: false, follow: false },
 };
-
 export default function PreviewPage() {
   return (
-    <AppShell
-      user={previewUser}
-      groups={previewGroups.map((c) => ({
-        id: c.group.id,
-        name: c.group.name,
-      }))}
-      preview
-    >
-      <p className="form-hint mb-5" role="note">
-        Temporary development preview · Sample data only. This shortcut will be
-        removed later.{" "}
-        <Link href="/login" className="text-link">
-          Sign in to your workspace
-        </Link>
-      </p>
-      <DashboardView
-        contexts={previewGroups}
-        user={previewUser}
-        milestones={previewMilestones}
-      />
-    </AppShell>
+    <div className="login-page">
+      <header>
+        <Brand />
+        <Link href="/login">Email sign-in</Link>
+      </header>
+      <main className="mx-auto my-16 max-w-lg">
+        <section className="login-card">
+          <h1>A workspace to try together.</h1>
+          <p className="section-description mt-4">
+            Open a private guest workspace with saved projects, tasks, and live
+            AI. You won’t need an email sign-in step.
+          </p>
+          <GuestEntry />
+          <p className="form-hint mt-5">
+            Temporary development access. Your changes are saved in this
+            browser’s guest account. Keep its cookies to return; live AI uses
+            the workspace’s normal quotas.
+          </p>
+        </section>
+      </main>
+    </div>
   );
 }

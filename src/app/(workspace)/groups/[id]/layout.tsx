@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ChevronRight, UserRoundPlus } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { getGroupOr404 } from "@/lib/groups";
 import { requireGroupContext } from "@/lib/projects/server";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { GroupIcon } from "@/components/groups/group-card";
 import { GroupNav } from "@/components/groups/group-nav";
-import { PreviewAction } from "@/components/ui/preview-action";
+import { InviteDialog } from "@/components/groups/invite-dialog";
 export async function generateMetadata({
   params,
 }: {
@@ -40,10 +40,7 @@ export default async function GroupLayout({
         </div>
         <div className="group-header-members">
           <AvatarGroup users={members} />
-          <PreviewAction variant="outline" size="sm">
-            <UserRoundPlus size={16} />
-            Invite
-          </PreviewAction>
+          <InviteDialog groupId={id} />
         </div>
       </header>
       <GroupNav id={id} />

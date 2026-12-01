@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { guestPreviewEnabled } from "@/lib/guest/config";
 import type { Database } from "@/types/database";
 
 // Pages anyone can open without signing in.
@@ -14,7 +15,7 @@ function isPublic(pathname: string) {
 // Refreshes the Supabase session cookie on every request and redirects
 // based on whether someone is signed in.
 export async function updateSession(request: NextRequest) {
-  // Temporary sample-data dashboard; remove alongside the login footer shortcut.
+  // Temporary guest entry page; protected workspace routes still require a session.
   if (request.nextUrl.pathname === "/preview")
     return NextResponse.next({ request });
 
@@ -46,7 +47,9 @@ export async function updateSession(request: NextRequest) {
 
   // getClaims() verifies the session token; do not trust getSession() here.
   const { data } = await supabase.auth.getClaims();
-  const signedIn = Boolean(data?.claims);
+  const signedIn =
+    Boolean(data?.claims) &&
+    !(data?.claims?.app_metadata?.temporary_preview && !guestPreviewEnabled());
   const { pathname } = request.nextUrl;
 
   if (!signedIn && pathname.startsWith("/api/")) {

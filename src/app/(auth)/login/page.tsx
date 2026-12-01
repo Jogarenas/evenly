@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { GuestEntry } from "@/components/auth/guest-entry";
 import type { Metadata } from "next";
 import { CloudSun, Check } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
@@ -107,13 +107,7 @@ export default async function LoginPage({
       </main>
       <footer>
         A little structure. A lot less stress.
-        <Link
-          href="/preview"
-          aria-label="Evenly — open temporary dashboard preview"
-          title="Temporary dashboard preview — no sign-in needed"
-        >
-          Evenly
-        </Link>
+        <GuestEntry footer />
       </footer>
     </div>
   );

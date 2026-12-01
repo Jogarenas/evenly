@@ -10,22 +10,20 @@ vi.mock("@/lib/supabase/server", () => ({
 import PreviewPage from "./page";
 import LoginPage from "../(auth)/login/page";
 
-describe("temporary dashboard shortcut", () => {
-  it("renders the shared dashboard with sample data and a temporary-access notice", () => {
+describe("temporary guest workspace entry", () => {
+  it("offers a saved guest workspace with live AI without fetching protected data during rendering", () => {
     const html = renderToStaticMarkup(createElement(PreviewPage));
-    expect(html).toContain("A little more together, Alex.");
-    expect(html).toContain("Campus Commons");
-    expect(html).toContain("My tasks");
-    expect(html).toContain("Sample data only");
-    expect(html).toContain("This shortcut will be removed later.");
-    expect(html).toMatch(/<a(?=[^>]*href="\/preview")(?=[^>]*aria-current="page")[^>]*>/);
+    expect(html).toContain("Open guest workspace");
+    expect(html).toContain("live AI");
+    expect(html).toContain("guest account");
+    expect(html).not.toContain("Sample data only");
   });
-  it("makes the bottom-right login footer branding link to the preview", async () => {
+  it("offers one-click guest entry in the login footer", async () => {
     const html = renderToStaticMarkup(
       await LoginPage({ searchParams: Promise.resolve({}) }),
     );
     expect(html).toMatch(
-      /<footer>[\s\S]*<a[^>]*href="\/preview"[^>]*>Evenly<\/a>[\s\S]*<\/footer>/,
+      /<footer>[\s\S]*<button[^>]*aria-label="Evenly — enter temporary guest workspace"[^>]*>Evenly<\/button>[\s\S]*<\/footer>/,
     );
   });
 });

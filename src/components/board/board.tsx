@@ -6,12 +6,14 @@ import type { ProjectTask } from "@/lib/projects/types";
 import { KanbanColumn } from "./kanban-column";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { PreviewAction } from "@/components/ui/preview-action";
+import { TaskComposer } from "./task-composer";
 const statuses: TaskStatus[] = ["To Do", "In Progress", "In Review", "Done"];
 export function Board({
   tasks,
+  groupId,
   members,
 }: {
+  groupId: string;
   tasks: ProjectTask[];
   members: User[];
 }) {
@@ -48,10 +50,10 @@ export function Board({
               </option>
             ))}
           </Select>
-          <PreviewAction size="sm">
+          <TaskComposer groupId={groupId} members={members} size="sm">
             <Plus size={16} />
             Add task
-          </PreviewAction>
+          </TaskComposer>
         </div>
       </div>
       <div className="kanban-board">
@@ -59,6 +61,7 @@ export function Board({
           <KanbanColumn
             key={status}
             status={status}
+            groupId={groupId}
             members={members}
             tasks={filtered.filter((t) => t.status === status)}
           />
@@ -66,7 +69,7 @@ export function Board({
       </div>
       <p className="board-hint">
         {filtered.length} of {tasks.length} tasks · Open a card to see the
-        details. Board movement is part of a future release.
+        details or change its status.
       </p>
     </>
   );

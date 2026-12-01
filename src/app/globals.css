@@ -3146,3 +3146,35 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+.contribution-print-report {
+  display: none;
+}
+@media print {
+  body:has(#contribution-print-report) > * {
+    display: none !important;
+  }
+  body:has(#contribution-print-report) > #contribution-print-report {
+    display: block !important;
+    color: #20354d;
+    padding: 20px;
+    background: white;
+    font-family: Arial, sans-serif;
+  }
+  .contribution-print-report h1 {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+  .contribution-print-report table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 24px;
+    font-size: 12px;
+  }
+  .contribution-print-report th,
+  .contribution-print-report td {
+    border-bottom: 1px solid #ccc;
+    padding: 10px;
+    text-align: left;
+  }
+}

@@ -1,14 +1,7 @@
 import { requireGroupContext } from "@/lib/projects/server";
 import { createClient } from "@/lib/supabase/server";
 
-import {
-  Download,
-  FileDown,
-  Activity,
-  CircleCheck,
-  CalendarDays,
-  ListChecks,
-} from "lucide-react";
+import { Activity, CircleCheck, CalendarDays, ListChecks } from "lucide-react";
 
 import { FeatureHeading } from "@/components/features/feature-heading";
 import {
@@ -18,7 +11,7 @@ import {
   EmptyState,
 } from "@/components/ui/surfaces";
 import { Avatar } from "@/components/ui/avatar";
-import { PreviewAction } from "@/components/ui/preview-action";
+import { ContributionExport } from "@/components/groups/contribution-export";
 import { TaskDetails } from "@/components/board/task-details";
 import { formatDate } from "@/lib/dates";
 export default async function ContributionsPage({
@@ -47,14 +40,14 @@ export default async function ContributionsPage({
     .from("contribution_log")
     .select("*")
     .eq("group_id", id)
-    .eq("event_type", "completed");
+    .order("created_at", { ascending: false });
   const contributions = (records ?? []).map((row) => ({
     id: row.id,
     groupId: row.group_id,
     userId: row.user_id,
     taskId: row.task_id,
     date: row.created_at.slice(0, 10),
-    detail: `Completed “${project.tasks.find((t) => t.id === row.task_id)?.title ?? "a task"}”`,
+    detail: `${row.event_type === "completed" ? "Completed" : "Reopened"} “${project.tasks.find((t) => t.id === row.task_id)?.title ?? "a task"}”`,
   }));
   const tasks = project.tasks;
   const completed = tasks.filter((t) => t.status === "Done");
@@ -67,16 +60,14 @@ export default async function ContributionsPage({
         title="Make the work visible."
         description="A shared record of the care, effort, and progress behind your project."
         actions={
-          <>
-            <PreviewAction variant="outline" size="sm">
-              <FileDown size={15} />
-              Export PDF
-            </PreviewAction>
-            <PreviewAction variant="outline" size="sm">
-              <Download size={15} />
-              Export CSV
-            </PreviewAction>
-          </>
+          <ContributionExport
+            groupName={group.name}
+            records={activity.map((c) => ({
+              date: c.date,
+              member: getUser(c.userId).name,
+              detail: c.detail,
+            }))}
+          />
         }
       />
       <div className="contribution-summary">

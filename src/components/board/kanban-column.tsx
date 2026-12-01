@@ -2,13 +2,15 @@ import { Plus } from "lucide-react";
 import type { User, TaskStatus } from "@/types";
 import type { ProjectTask } from "@/lib/projects/types";
 import { TaskCard } from "./task-card";
-import { PreviewAction } from "@/components/ui/preview-action";
+import { TaskComposer } from "./task-composer";
 import { EmptyState } from "@/components/ui/surfaces";
 export function KanbanColumn({
   status,
+  groupId,
   tasks,
   members,
 }: {
+  groupId: string;
   status: TaskStatus;
   tasks: ProjectTask[];
   members: User[];
@@ -23,13 +25,16 @@ export function KanbanColumn({
           {status}
           <span className="column-count">{tasks.length}</span>
         </h2>
-        <PreviewAction
+        <TaskComposer
+          groupId={groupId}
+          members={members}
+          status={status}
           variant="ghost"
           size="icon"
           aria-label={`Add task to ${status}`}
         >
           <Plus size={16} />
-        </PreviewAction>
+        </TaskComposer>
       </div>
       <div className="kanban-tasks">
         {tasks.length ? (
@@ -43,10 +48,16 @@ export function KanbanColumn({
           />
         )}
       </div>
-      <PreviewAction variant="ghost" className="add-task">
+      <TaskComposer
+        groupId={groupId}
+        members={members}
+        status={status}
+        variant="ghost"
+        className="add-task"
+      >
         <Plus size={16} />
         Add task
-      </PreviewAction>
+      </TaskComposer>
     </section>
   );
 }

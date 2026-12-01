@@ -1,14 +1,6 @@
 import { requireGroupContext } from "@/lib/projects/server";
 import { createClient } from "@/lib/supabase/server";
-import {
-  CircleCheck,
-  ListTodo,
-  CircleHelp,
-  Send,
-  History,
-  Clock3,
-  MessageCircle,
-} from "lucide-react";
+import { CircleCheck, History, Clock3, MessageCircle } from "lucide-react";
 
 import { FeatureHeading } from "@/components/features/feature-heading";
 import {
@@ -17,8 +9,9 @@ import {
   StatusBadge,
 } from "@/components/ui/surfaces";
 import { Avatar } from "@/components/ui/avatar";
-import { Textarea } from "@/components/ui/textarea";
-import { PreviewAction } from "@/components/ui/preview-action";
+import { CheckInForm } from "@/components/groups/check-in-form";
+import { currentWeekStart } from "@/lib/projects/mutations";
+
 import { formatDate } from "@/lib/dates";
 export default async function CheckInsPage({
   params,
@@ -46,6 +39,10 @@ export default async function CheckInsPage({
     blockers: row.blocked ?? "",
   }));
   const previous = checkIns.filter((c) => c.groupId === id);
+  const weekStart = currentWeekStart();
+  const currentCheckIn = previous.find(
+    (c) => c.userId === context.userId && c.date === weekStart,
+  );
   const stalled = getGroupTasks().find((t) => t.status === "In Progress");
   return (
     <>
@@ -60,56 +57,18 @@ export default async function CheckInsPage({
               <CircleCheck size={18} />
               Your weekly check-in
             </h2>
-            <StatusBadge tone="peach">Not submitted</StatusBadge>
+            <StatusBadge tone={currentCheckIn ? "sage" : "peach"}>
+              {currentCheckIn ? "Shared this week" : "Not submitted"}
+            </StatusBadge>
           </div>
           <div className="check-in-intro">
             <Avatar user={currentUser} />
             <div>
               <strong>A few words is all it takes, Alex.</strong>
-              <p>Week of November 23–29 · About 2 minutes</p>
+              <p>Week of {weekStart} · About 2 minutes</p>
             </div>
           </div>
-          <div className="form-stack">
-            <label>
-              <span className="label-with-icon">
-                <CircleCheck size={17} />
-                What have you completed?
-              </span>
-              <Textarea
-                rows={4}
-                placeholder="The little wins count, too. What moved forward?"
-              />
-            </label>
-            <label>
-              <span className="label-with-icon">
-                <ListTodo size={17} />
-                What’s next for you?
-              </span>
-              <Textarea
-                rows={4}
-                placeholder="What are you focusing on before the next check-in?"
-              />
-            </label>
-            <label>
-              <span className="label-with-icon">
-                <CircleHelp size={17} />
-                Anything getting in the way?
-              </span>
-              <Textarea
-                rows={3}
-                placeholder="A question, a blocker, or a bit of help you could use…"
-              />
-            </label>
-            <div className="card-actions">
-              <span className="form-hint">
-                Shared with your group · Preview only
-              </span>
-              <PreviewAction>
-                <Send size={16} />
-                Share check-in
-              </PreviewAction>
-            </div>
-          </div>
+          <CheckInForm groupId={id} initial={currentCheckIn} />
         </GlassCard>
         <div className="feature-stack">
           {stalled && (

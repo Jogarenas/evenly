@@ -16,7 +16,7 @@ export default async function BoardPage({
         title="Small steps. Shared progress."
         description="Reviewed tasks from your team’s assignments and meetings appear here."
       />
-      <Board tasks={context.tasks} members={context.members} />
+      <Board groupId={id} tasks={context.tasks} members={context.members} />
     </>
   );
 }
