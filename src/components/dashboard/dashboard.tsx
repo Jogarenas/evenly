@@ -21,12 +21,20 @@ import { TaskDetails } from "@/components/board/task-details";
 import { Button } from "@/components/ui/button";
 import { listProjectGroups } from "@/lib/projects/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getAssignmentMilestones } from "@/lib/assignment/server";
+import { MilestoneCard } from "@/components/groups/milestone-card";
 import { todayLabel, formatDate } from "@/lib/dates";
 export async function Dashboard() {
   const [contexts, user] = await Promise.all([
     listProjectGroups(),
     getCurrentUser(),
   ]);
+  const milestones = (
+    await Promise.all(contexts.map((c) => getAssignmentMilestones(c.group.id)))
+  )
+    .flat()
+    .filter((m) => !m.complete)
+    .sort((a, b) => a.date.localeCompare(b.date));
   const myTasks = contexts.flatMap((c) =>
     c.tasks
       .filter((t) => t.ownerId === user.id && t.status !== "Done")
@@ -198,6 +206,11 @@ export async function Dashboard() {
               ))}
             </div>
             <div className="milestone-list">
+              {milestones.slice(0, 3).map((m) => (
+                <Link key={m.id} href={`/groups/${m.groupId}/assignment`}>
+                  <MilestoneCard milestone={m} />
+                </Link>
+              ))}
               {deadlines.slice(0, 3).map((c) => (
                 <Link
                   key={c.group.id}
