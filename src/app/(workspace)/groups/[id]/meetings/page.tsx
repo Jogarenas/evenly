@@ -1,18 +1,34 @@
 import { getGroupOr404 } from "@/lib/groups";
-import { EmptyState, GlassCard } from "@/components/ui/surfaces";
-export default async function FeaturePage({
+import { requireGroupContext } from "@/lib/projects/server";
+import { listMeetings } from "@/lib/meetings/server";
+import { FeatureHeading } from "@/components/features/feature-heading";
+import { MeetingWorkspace } from "@/components/meetings/meeting-workspace";
+export default async function MeetingsPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
   await getGroupOr404(id);
+  const context = await requireGroupContext(id);
+  const { meetings } = await listMeetings(id);
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
   return (
-    <GlassCard>
-      <EmptyState
-        title="Meeting action items"
-        description="Your group is connected. This feature is being connected to the saved workspace."
+    <>
+      <FeatureHeading
+        title="Good conversations, clear next steps."
+        description="Keep the important bits. Give every action a little direction."
       />
-    </GlassCard>
+      <MeetingWorkspace
+        context={context}
+        initialMeetings={meetings}
+        today={today}
+      />
+    </>
   );
 }
