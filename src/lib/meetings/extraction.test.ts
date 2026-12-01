@@ -25,6 +25,22 @@ import {
   saveMeetingSchema,
 } from "./schemas";
 describe("meeting evidence and owner resolution", () => {
+  it("normalizes quotation marks only around evidence present verbatim in notes", () => {
+    const result = meetingActionsSchemaFor(meeting.notes).parse({
+      items: [{
+        ...generated,
+        sourceEvidence: `"${generated.sourceEvidence}"`,
+        ownerEvidence: `“${generated.ownerEvidence}”`,
+        dueDateEvidence: `'${generated.dueDateEvidence}'`,
+      }],
+    });
+    expect(result.items[0]).toEqual(generated);
+    expect(prepareActionDrafts(result.items, meeting, context, () => itemId)[0])
+      .toMatchObject({ownerId: alexId, dueDate: "2026-11-27"});
+    expect(meetingActionsSchemaFor(meeting.notes).safeParse({
+      items: [{...generated, sourceEvidence: '"Invented commitment"'}],
+    }).success).toBe(false);
+  });
   it("retains an explicit quoted commitment and a supported relative date", () => {
     const [item] = prepareActionDrafts(
       [generated],
