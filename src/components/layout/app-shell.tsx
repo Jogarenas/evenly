@@ -2,13 +2,20 @@ import type { ReactNode } from "react";
 import { Cloud } from "lucide-react";
 import { Sidebar } from "./sidebar";
 import Link from "next/link";
-export function AppShell({ children }: { children: ReactNode }) {
+import type { User } from "@/types";
+export function AppShell({
+  children,
+  user,
+}: {
+  children: ReactNode;
+  user: User;
+}) {
   return (
     <div className="app-frame">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <Sidebar />
+      <Sidebar user={user} />
       <div className="workspace">
         <header className="workspace-topbar">
           <span>

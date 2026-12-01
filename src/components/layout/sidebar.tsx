@@ -17,8 +17,9 @@ import {
 } from "lucide-react";
 import { Brand } from "./brand";
 import { Avatar } from "@/components/ui/avatar";
-import { currentUser, groups } from "@/mocks/data";
+import { groups } from "@/mocks/data";
 import { cn } from "@/lib/utils";
+import type { User } from "@/types";
 const primaryLinks = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "My Groups", href: "/groups", icon: UsersRound },
@@ -42,7 +43,7 @@ function serverViewport() {
   return false;
 }
 
-export function Sidebar() {
+export function Sidebar({ user }: { user: User }) {
   const path = usePathname();
   const mobile = useSyncExternalStore(
     subscribeToViewport,
@@ -148,9 +149,9 @@ export function Sidebar() {
             className="profile-link"
             onClick={() => setOpen(false)}
           >
-            <Avatar user={currentUser} />
+            <Avatar user={user} />
             <span>
-              <strong>{currentUser.name}</strong>
+              <strong>{user.name}</strong>
               <small>Student workspace</small>
             </span>
             <ChevronDown size={14} />
