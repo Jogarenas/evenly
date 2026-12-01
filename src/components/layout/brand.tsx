@@ -1,7 +1,7 @@
 import Link from "next/link";
-export function Brand() {
+export function Brand({ href = "/dashboard" }: { href?: string }) {
   return (
-    <Link href="/dashboard" aria-label="Evenly home" className="brand">
+    <Link href={href} aria-label="Evenly home" className="brand">
       <svg
         viewBox="0 0 42 42"
         width="38"

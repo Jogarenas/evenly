@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { CloudSun, Check } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
@@ -105,7 +106,14 @@ export default async function LoginPage({
         </section>
       </main>
       <footer>
-        A little structure. A lot less stress. <span>Evenly</span>
+        A little structure. A lot less stress.
+        <Link
+          href="/preview"
+          aria-label="Evenly — open temporary dashboard preview"
+          title="Temporary dashboard preview — no sign-in needed"
+        >
+          Evenly
+        </Link>
       </footer>
     </div>
   );

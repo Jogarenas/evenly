@@ -7,7 +7,9 @@ export function AppShell({
   children,
   user,
   groups,
+  preview = false,
 }: {
+  preview?: boolean;
   children: ReactNode;
   user: User;
   groups: { id: string; name: string }[];
@@ -17,14 +19,16 @@ export function AppShell({
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <Sidebar user={user} groups={groups} />
+      <Sidebar user={user} groups={groups} preview={preview} />
       <div className="workspace">
         <header className="workspace-topbar">
           <span>
             <Cloud size={16} /> A little more in sync.
           </span>
           <div>
-            <span className="preview-label">Your workspace</span>
+            <span className="preview-label">
+              {preview ? "Temporary preview" : "Your workspace"}
+            </span>
             <Link href="/groups" className="topbar-link">
               Fall semester 2026
             </Link>

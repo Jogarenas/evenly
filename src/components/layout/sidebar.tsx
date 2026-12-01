@@ -46,7 +46,9 @@ function serverViewport() {
 export function Sidebar({
   user,
   groups,
+  preview = false,
 }: {
+  preview?: boolean;
   user: User;
   groups: { id: string; name: string }[];
 }) {
@@ -59,7 +61,11 @@ export function Sidebar({
   const [open, setOpen] = useState(false);
   const groupId = path.match(/^\/groups\/([^/]+)/)?.[1] ?? groups[0]?.id;
   const links = [
-    ...primaryLinks,
+    ...primaryLinks.map((item) =>
+      preview && item.href === "/dashboard"
+        ? { ...item, href: "/preview" }
+        : item,
+    ),
     ...featureLinks.map((item) => ({
       ...item,
       href: groupId ? `/groups/${groupId}/${item.route}` : "/groups",
@@ -68,7 +74,7 @@ export function Sidebar({
   return (
     <>
       <div className="mobile-topbar">
-        <Brand />
+        <Brand href={preview ? "/preview" : "/dashboard"} />
         <button
           id="navigation-toggle"
           className="button button-ghost button-icon"
@@ -99,7 +105,7 @@ export function Sidebar({
         className={cn("sidebar", open && "sidebar-open")}
       >
         <div className="sidebar-brand">
-          <Brand />
+          <Brand href={preview ? "/preview" : "/dashboard"} />
         </div>
         <div className="workspace-picker">
           <span className="workspace-monogram">D</span>

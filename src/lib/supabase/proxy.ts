@@ -14,6 +14,10 @@ function isPublic(pathname: string) {
 // Refreshes the Supabase session cookie on every request and redirects
 // based on whether someone is signed in.
 export async function updateSession(request: NextRequest) {
+  // Temporary sample-data dashboard; remove alongside the login footer shortcut.
+  if (request.nextUrl.pathname === "/preview")
+    return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(

@@ -23,6 +23,12 @@ npm run dev
 
 Open http://localhost:3000. Local seed users include `alex@evenly.test`, `jamie@evenly.test`, `sam@evenly.test`, and `taylor@evenly.test`. Magic links arrive in local Mailpit at http://127.0.0.1:54324. The seed includes a shared Campus Commons group, member skills, and unassigned tasks. On a fresh local environment, `db:start` applies the migrations and seed; `npm run db:reset` can recreate local development data when needed.
 
+## Temporary dashboard access
+
+While the app is in development, click **Evenly** in the bottom-right footer of `/login` to open `/preview` without signing in. This temporary dashboard uses sample data only and creates no session; saved workspaces and API actions still require authentication. Links to workspace features lead through sign-in.
+
+This shortcut will be removed when the sign-in and onboarding flow is ready. Remove the login footer link, `/preview` page, `src/mocks/preview.ts`, the exact `/preview` exception in `src/lib/supabase/proxy.ts`, and the shared shell’s preview props at that point. The signed-in dashboard continues to use saved workspace data.
+
 ## Checks
 
 ```sh
