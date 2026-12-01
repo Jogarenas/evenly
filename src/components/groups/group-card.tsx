@@ -1,29 +1,35 @@
 import Link from "next/link";
 import { CalendarDays, Code2, Leaf, ChartNoAxesCombined } from "lucide-react";
-import type { Group } from "@/types";
-import { getCourse, getProgress, getUser } from "@/mocks/data";
+import type { User } from "@/types";
+import type { ProjectGroup } from "@/lib/projects/types";
 import { AvatarGroup } from "@/components/ui/avatar";
 import { ProgressBar } from "@/components/ui/surfaces";
 import { formatDate } from "@/lib/dates";
-export function GroupIcon({ group }: { group: Group }) {
+export function GroupIcon({
+  group,
+}: {
+  group: Pick<ProjectGroup, "icon" | "color">;
+}) {
   const Icon = { leaf: Leaf, code: Code2, chart: ChartNoAxesCombined }[
     group.icon
   ];
   return (
     <span className={`group-icon tone-${group.color}`}>
-      <Icon size={22} strokeWidth={1.7} />
+      <Icon size={22} />
     </span>
   );
 }
 export function GroupCard({
   group,
+  members,
+  progress,
   compact = false,
 }: {
-  group: Group;
+  group: ProjectGroup;
+  members: User[];
+  progress: number;
   compact?: boolean;
 }) {
-  const course = getCourse(group);
-  const progress = getProgress(group.id);
   return (
     <Link
       href={`/groups/${group.id}`}
@@ -31,14 +37,14 @@ export function GroupCard({
     >
       <div className="group-card-top">
         <GroupIcon group={group} />
-        <span className="course-code">{course.code}</span>
+        <span className="course-code">{group.course.split(" · ")[0]}</span>
       </div>
       <h3>{group.name}</h3>
-      <p className="group-course">{course.name}</p>
+      <p className="group-course">{group.course}</p>
       {!compact && <p className="group-description">{group.description}</p>}
       <div className="group-progress">
         <div>
-          <span>{compact ? "Progress" : "Project progress"}</span>
+          <span>Progress</span>
           <strong>{progress}%</strong>
         </div>
         <ProgressBar
@@ -48,10 +54,10 @@ export function GroupCard({
         />
       </div>
       <div className="group-card-footer">
-        <AvatarGroup users={group.memberIds.map(getUser)} />
+        <AvatarGroup users={members} />
         <span>
           <CalendarDays size={14} />
-          {formatDate(group.deadline)}
+          {group.deadline ? formatDate(group.deadline) : "No deadline"}
         </span>
       </div>
     </Link>

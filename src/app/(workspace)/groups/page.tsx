@@ -3,9 +3,11 @@ import { UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { GroupCard } from "@/components/groups/group-card";
 import { GroupActions, GroupDialog } from "@/components/groups/group-dialog";
-import { groups } from "@/mocks/data";
+import { listProjectGroups } from "@/lib/projects/server";
+import { EmptyState } from "@/components/ui/surfaces";
 export const metadata: Metadata = { title: "My groups" };
-export default function GroupsPage() {
+export default async function GroupsPage() {
+  const contexts = await listProjectGroups();
   return (
     <>
       <PageHeader
@@ -16,14 +18,25 @@ export default function GroupsPage() {
       />
       <div className="section-heading">
         <h2>
-          My groups <span className="count-label">{groups.length}</span>
+          My groups <span className="count-label">{contexts.length}</span>
         </h2>
         <span>Fall semester 2026</span>
       </div>
       <div className="groups-grid">
-        {groups.map((group) => (
-          <GroupCard key={group.id} group={group} />
+        {contexts.map((context) => (
+          <GroupCard
+            key={context.group.id}
+            group={context.group}
+            members={context.members}
+            progress={context.progress}
+          />
         ))}
+        {!contexts.length && (
+          <EmptyState
+            title="Your next project starts here"
+            description="You haven’t joined a group yet. Ask a teammate for access, or use the seeded local development group."
+          />
+        )}
       </div>
       <section className="new-group-banner">
         <span className="feature-icon tone-blue">

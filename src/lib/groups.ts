@@ -1,8 +1,12 @@
-import { notFound } from "next/navigation";
-import { groups } from "@/mocks/data";
-
-export function getGroupOr404(id: string) {
-  const group = groups.find((group) => group.id === id);
-  if (!group) notFound();
-  return group;
+import { notFound, redirect } from "next/navigation";
+import { AppError } from "@/lib/http/errors";
+import { requireGroupContext } from "@/lib/projects/server";
+export async function getGroupOr404(id: string) {
+  try {
+    return (await requireGroupContext(id)).group;
+  } catch (error) {
+    if (error instanceof AppError && error.status === 401) redirect("/login");
+    if (error instanceof AppError && error.status === 404) notFound();
+    throw error;
+  }
 }

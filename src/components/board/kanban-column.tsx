@@ -1,14 +1,17 @@
 import { Plus } from "lucide-react";
-import type { Task, TaskStatus } from "@/types";
+import type { User, TaskStatus } from "@/types";
+import type { ProjectTask } from "@/lib/projects/types";
 import { TaskCard } from "./task-card";
 import { PreviewAction } from "@/components/ui/preview-action";
 import { EmptyState } from "@/components/ui/surfaces";
 export function KanbanColumn({
   status,
   tasks,
+  members,
 }: {
   status: TaskStatus;
-  tasks: Task[];
+  tasks: ProjectTask[];
+  members: User[];
 }) {
   return (
     <section className="kanban-column">
@@ -30,7 +33,9 @@ export function KanbanColumn({
       </div>
       <div className="kanban-tasks">
         {tasks.length ? (
-          tasks.map((task) => <TaskCard key={task.id} task={task} />)
+          tasks.map((task) => (
+            <TaskCard key={task.id} task={task} members={members} />
+          ))
         ) : (
           <EmptyState
             title="Room for what’s next"

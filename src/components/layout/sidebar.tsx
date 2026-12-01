@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Brand } from "./brand";
 import { Avatar } from "@/components/ui/avatar";
-import { groups } from "@/mocks/data";
+
 import { cn } from "@/lib/utils";
 import type { User } from "@/types";
 const primaryLinks = [
@@ -43,7 +43,13 @@ function serverViewport() {
   return false;
 }
 
-export function Sidebar({ user }: { user: User }) {
+export function Sidebar({
+  user,
+  groups,
+}: {
+  user: User;
+  groups: { id: string; name: string }[];
+}) {
   const path = usePathname();
   const mobile = useSyncExternalStore(
     subscribeToViewport,
@@ -51,12 +57,12 @@ export function Sidebar({ user }: { user: User }) {
     serverViewport,
   );
   const [open, setOpen] = useState(false);
-  const groupId = path.match(/^\/groups\/([^/]+)/)?.[1] ?? groups[0].id;
+  const groupId = path.match(/^\/groups\/([^/]+)/)?.[1] ?? groups[0]?.id;
   const links = [
     ...primaryLinks,
     ...featureLinks.map((item) => ({
       ...item,
-      href: `/groups/${groupId}/${item.route}`,
+      href: groupId ? `/groups/${groupId}/${item.route}` : "/groups",
     })),
   ];
   return (
@@ -120,7 +126,9 @@ export function Sidebar({ user }: { user: User }) {
               >
                 <Icon size={19} strokeWidth={1.7} />
                 {label}
-                {label === "My Groups" && <span className="nav-count">3</span>}
+                {label === "My Groups" && (
+                  <span className="nav-count">{groups.length}</span>
+                )}
               </Link>
             );
           })}

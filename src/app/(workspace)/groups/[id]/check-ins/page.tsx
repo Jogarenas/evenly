@@ -1,4 +1,5 @@
-import { getGroupOr404 } from "@/lib/groups";
+import { requireGroupContext } from "@/lib/projects/server";
+import { createClient } from "@/lib/supabase/server";
 import {
   CircleCheck,
   ListTodo,
@@ -8,7 +9,7 @@ import {
   Clock3,
   MessageCircle,
 } from "lucide-react";
-import { checkIns, getUser, getGroupTasks, currentUser } from "@/mocks/data";
+
 import { FeatureHeading } from "@/components/features/feature-heading";
 import {
   GlassCard,
@@ -25,9 +26,27 @@ export default async function CheckInsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  getGroupOr404(id);
+  const context = await requireGroupContext(id);
+  const currentUser = context.members.find((m) => m.id === context.userId)!;
+  const getUser = (uid: string) => context.members.find((m) => m.id === uid)!;
+  const getGroupTasks = () => context.tasks;
+  const db = await createClient();
+  const { data: rows } = await db
+    .from("check_ins")
+    .select("*")
+    .eq("group_id", id)
+    .order("week_start", { ascending: false });
+  const checkIns = (rows ?? []).map((row) => ({
+    id: row.id,
+    groupId: row.group_id,
+    userId: row.user_id,
+    date: row.week_start,
+    completed: row.done ?? "",
+    next: row.next ?? "",
+    blockers: row.blocked ?? "",
+  }));
   const previous = checkIns.filter((c) => c.groupId === id);
-  const stalled = getGroupTasks(id).find((t) => t.status === "In Progress");
+  const stalled = getGroupTasks().find((t) => t.status === "In Progress");
   return (
     <>
       <FeatureHeading

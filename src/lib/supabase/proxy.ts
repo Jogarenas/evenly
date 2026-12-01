@@ -45,12 +45,20 @@ export async function updateSession(request: NextRequest) {
   const signedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
 
+  if (!signedIn && pathname.startsWith("/api/")) {
+    return NextResponse.json(
+      { error: { code: "UNAUTHENTICATED", message: "Please sign in again." } },
+      { status: 401 },
+    );
+  }
   if (!signedIn && !isPublic(pathname)) {
     return redirectKeepingCookies(request, response, "/login");
   }
   if (signedIn && pathname === "/login") {
     return redirectKeepingCookies(request, response, "/dashboard");
   }
+  if (pathname.startsWith("/api/"))
+    response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 

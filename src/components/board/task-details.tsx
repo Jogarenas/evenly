@@ -1,7 +1,8 @@
 "use client";
 import { CalendarDays, Clock3, MessageCircle, Check } from "lucide-react";
-import type { Task } from "@/types";
-import { getUser } from "@/mocks/data";
+import type { User } from "@/types";
+import type { ProjectTask } from "@/lib/projects/types";
+
 import {
   Dialog,
   DialogContent,
@@ -16,14 +17,16 @@ import { PreviewAction } from "@/components/ui/preview-action";
 import { formatDate } from "@/lib/dates";
 export function TaskDetails({
   task,
+  members = [],
   children,
   className,
 }: {
-  task: Task;
+  task: ProjectTask;
+  members?: User[];
   children: React.ReactNode;
   className?: string;
 }) {
-  const owner = getUser(task.ownerId);
+  const owner = members.find((member) => member.id === task.ownerId);
   return (
     <Dialog>
       <DialogTrigger className={className}>{children}</DialogTrigger>
@@ -42,26 +45,36 @@ export function TaskDetails({
           <div>
             <dt>Assigned to</dt>
             <dd>
-              <Avatar user={owner} size="sm" />
-              {owner.name}
+              {owner ? (
+                <>
+                  <Avatar user={owner} size="sm" />
+                  {owner.name}
+                </>
+              ) : task.ownerId ? (
+                "Former teammate"
+              ) : (
+                "Unassigned"
+              )}
             </dd>
           </div>
           <div>
             <dt>Due date</dt>
             <dd>
               <CalendarDays size={17} />
-              {formatDate(task.dueDate, {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
+              {task.dueDate
+                ? formatDate(task.dueDate, {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })
+                : "No due date"}
             </dd>
           </div>
           <div>
             <dt>Estimated effort</dt>
             <dd>
               <Clock3 size={17} />
-              {task.effort} hours
+              {task.effort === null ? "Not estimated" : `${task.effort} hours`}
             </dd>
           </div>
         </dl>
@@ -71,7 +84,9 @@ export function TaskDetails({
           <Textarea placeholder="Add a note for your teammates…" rows={3} />
         </label>
         <div className="dialog-footer">
-          <span className="form-hint">Sample task · changes aren’t saved</span>
+          <span className="form-hint">
+            Task details · editing is coming soon
+          </span>
           <PreviewAction size="sm">
             <Check size={15} />
             Save changes
